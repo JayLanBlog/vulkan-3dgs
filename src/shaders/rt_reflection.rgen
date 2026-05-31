@@ -1,0 +1,41 @@
+#version 460
+#extension GL_NV_ray_tracing : require
+
+layout(binding = 0) uniform accelerationStructureNV topLevelAS;
+layout(binding = 1, rgba16f) uniform writeonly image2D reflectionImage;
+layout(binding = 2) uniform CameraUniform {
+    mat4 inverseViewProj;
+    vec3 cameraPos;
+    float padding;
+} camera;
+
+struct Payload {
+    vec3 color;
+    float hitT;
+};
+
+void main() {
+    vec2 pixelCenter = vec2(gl_LaunchIDNV.xy) + vec2(0.5);
+    vec2 uv = pixelCenter / vec2(gl_LaunchSizeNV.xy);
+
+    // 从 UV 重构世界空间光线
+    vec4 ndc = vec4(uv * 2.0 - 1.0, 0.0, 1.0);
+    vec4 worldPos = camera.inverseViewProj * ndc;
+    worldPos /= worldPos.w;
+
+    // 光线参数
+    vec3 rayOrigin = camera.cameraPos;
+    vec3 toSurface = normalize(worldPos.xyz - camera.cameraPos);
+    
+    // 使用表面法线计算反射方向（简化：使用向上向量）
+    vec3 normal = vec3(0.0, 1.0, 0.0);
+    vec3 rayDirection = reflect(toSurface, normal);
+
+    // 追踪光线
+    traceNV(topLevelAS, gl_RayFlagsNone, 0xFF, 0, 0, 0,
+            rayOrigin, 0.01, rayDirection, 100.0, 0);
+
+    // 输出天空颜色作为默认值
+    vec3 skyColor = vec3(0.5, 0.7, 1.0);
+    imageStore(reflectionImage, ivec2(gl_LaunchIDNV.xy), vec4(skyColor, 1.0));
+}

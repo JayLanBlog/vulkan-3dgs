@@ -1,0 +1,41 @@
+# Build directories
+build/
+build*/
+out/
+cmake-build-*/
+
+# Compiled output
+*.exe
+*.dll
+*.obj
+*.o
+*.a
+*.lib
+*.so
+*.dylib
+
+# IDE files
+.vs/
+.vscode/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.user
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+
+# Screenshots and outputs
+capture_*.png
+capture_*.bmp
+*.ini
+
+# Temporary files
+*.tmp
+*.swp
+*.log
+*.ply
+!cube.ply
+
+# Large data
+models/
